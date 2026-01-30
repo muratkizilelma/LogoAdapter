@@ -19,6 +19,22 @@ public class LogoSessionManager : ILogoSession
         _options = options.Value;
         _semaphore = semaphore;
         _logger = logger;
+
+        // Logo DLL yolu bilgisini logla
+        if (!string.IsNullOrEmpty(_options.DllPath))
+        {
+            _logger.LogInformation("Logo DLL Path: {DllPath}", _options.DllPath);
+            
+            if (!File.Exists(_options.DllPath))
+            {
+                _logger.LogWarning("Logo DLL dosyası bulunamadı: {DllPath}. COM kaydı yapıldığından emin olun.", 
+                    _options.DllPath);
+            }
+        }
+        else
+        {
+            _logger.LogWarning("Logo DllPath yapılandırılmamış. appsettings.json -> Logo.DllPath ayarını kontrol edin.");
+        }
     }
 
     public async Task<bool> TestConnectionAsync(LoginRequest request)
@@ -32,7 +48,7 @@ public class LogoSessionManager : ILogoSession
 
                 // TODO: Implement actual LogoObjects connection
                 // Example:
-                // var logoObject = new LOBJECTS.LOBJECTSClass();
+                var logoObject = new LOBJECTS.LOBJECTSClass();
                 // logoObject.Connect(request.Username, request.Password);
                 // logoObject.SetFirm(request.FirmNo, request.Period);
                 // var connected = logoObject.IsConnected;

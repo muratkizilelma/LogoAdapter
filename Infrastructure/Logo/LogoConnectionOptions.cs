@@ -4,6 +4,12 @@ public class LogoConnectionOptions
 {
     public const string SectionName = "Logo";
 
+    /// <summary>
+    /// LOBJECTS.dll dosyasının tam yolu. Her sunucuda farklı olabilir.
+    /// Örnek: "C:\Program Files (x86)\Logo\LOBJECTS.dll"
+    /// </summary>
+    public string? DllPath { get; set; }
+    
     public int MaxComUsers { get; set; } = 1;
     public List<LogoUserConfig> Users { get; set; } = new();
     public int ConnectionTimeoutSeconds { get; set; } = 30;

@@ -32,18 +32,33 @@ Interop oluşturulduktan sonra, `LogoAdapter.Api.csproj` dosyasına ekleyin:
 </ItemGroup>
 ```
 
-### 2. Logo COM Kaydı
+### 2. Logo COM Kaydı ve Yapılandırma
+
+**Otomatik Kurulum (Önerilen):**
 
 Administrator olarak çalıştırın:
 
 ```cmd
-register-logo.cmd
+scripts\setup-logo.cmd
 ```
 
-veya manuel:
+Bu script:
+- Logo'nun kurulu olduğu yeri otomatik bulur
+- COM kaydını yapar
+- `appsettings.json` dosyasını DLL yolu ile günceller
+
+**Manuel Kurulum:**
+
+Eğer otomatik script çalışmazsa:
 
 ```cmd
-%SystemRoot%\SysWOW64\regsvr32.exe /s "C:\GitHub\LogoAdapter\lib\logo\LOBJECTS.dll"
+# 1. Logo DLL yolunu bulun
+dir "C:\Program Files (x86)\Logo\LOBJECTS.dll"
+
+# 2. COM kaydı yapın
+%SystemRoot%\SysWOW64\regsvr32.exe /s "C:\Program Files (x86)\Logo\LOBJECTS.dll"
+
+# 3. appsettings.json'da DllPath'i güncelleyin
 ```
 
 ### 3. Yapılandırma
@@ -53,6 +68,7 @@ veya manuel:
 ```json
 {
   "Logo": {
+    "DllPath": "C:\\Program Files (x86)\\Logo\\LOBJECTS.dll",
     "MaxComUsers": 3,
     "ConnectionTimeoutSeconds": 30,
     "Users": [
@@ -68,7 +84,71 @@ veya manuel:
 }
 ```
 
-**Güvenlik:** Production'da şifreleri environment variable veya Azure Key Vault'ta saklayın.
+**Önemli Notlar:**
+- `DllPath`: LOBJECTS.dll'in sunucudaki tam yolu. Her sunucuda farklı olabilir.
+- JSON'da backslash `\\` olarak yazılmalıdır (escape character)
+- **Güvenlik:** Production'da şifreleri environment variable veya Azure Key Vault'ta saklayın.
+
+**Logo DLL Yolunu Otomatik Bulma (Opsiyonel):**
+
+Logo kurulum yolunu otomatik bulmak için PowerShell scriptini kullanın:
+
+```powershell
+# find-logo-dll.ps1
+$logoPaths = @(
+    "C:\Program Files (x86)\Logo\LOBJECTS.dll",
+    "C:\Program Files\Logo\LOBJECTS.dll",
+    "C:\Logo\LOBJECTS.dll",
+    "D:\Program Files (x86)\Logo\LOBJECTS.dll"
+)
+
+foreach ($path in $logoPaths) {
+    if (Test-Path $path) {
+        Write-Host "Logo DLL bulundu: $path" -ForegroundColor Green
+        
+        # appsettings.json'a yaz
+        $configPath = "C:\inetpub\LogoAdapter\appsettings.json"
+        $config = Get-Content $configPath | ConvertFrom-Json
+        $config.Logo.DllPath = $path
+        $config | ConvertTo-Json -Depth 10 | Set-Content $configPath
+        
+        Write-Host "appsettings.json güncellendi" -ForegroundColor Green
+        exit 0
+    }
+}
+
+Write-Host "Logo DLL bulunamadı!" -ForegroundColor Red
+exit 1
+```
+
+**Environment Variable ile Yapılandırma (Production Önerisi):**
+
+Sunucu bazında farklı yollar için environment variable kullanın:
+
+```powershell
+# System environment variable oluşturun
+[System.Environment]::SetEnvironmentVariable("LOGO_DLL_PATH", "C:\Program Files (x86)\Logo\LOBJECTS.dll", "Machine")
+
+# IIS'i restart edin
+iisreset
+```
+
+`appsettings.json` içinde environment variable kullanımı:
+
+```json
+{
+  "Logo": {
+    "DllPath": "%LOGO_DLL_PATH%"
+  }
+}
+```
+
+veya doğrudan Program.cs'te:
+
+```csharp
+var logoDllPath = Environment.GetEnvironmentVariable("LOGO_DLL_PATH") 
+                  ?? builder.Configuration["Logo:DllPath"];
+```
 
 ### 4. Publish
 
@@ -171,15 +251,48 @@ net start w3svc
 
 ## Production Checklist
 
-- [ ] LOBJECTS.dll kayıtlı
-- [ ] IIS App Pool x86 enabled
-- [ ] appsettings.json yapılandırıldı
-- [ ] Şifreler environment variable'da
-- [ ] Health check çalışıyor
-- [ ] Firewall kuralları eklendi
+### Kurulum Öncesi
+- [ ] .NET 9.0 Hosting Bundle yüklü
+- [ ] IIS kurulumu tamamlandı
+- [ ] Logo ERP sunucuda yüklü
+
+### Logo Yapılandırması
+- [ ] `scripts\setup-logo.cmd` çalıştırıldı (veya manuel yapılandırma)
+- [ ] LOBJECTS.dll yolu doğru (`appsettings.json -> Logo.DllPath`)
+- [ ] COM kaydı yapıldı (`regsvr32`)
+- [ ] DLL dosyasına okuma izni verildi
+
+### IIS Yapılandırması
+- [ ] IIS App Pool oluşturuldu
+- [ ] **Enable 32-bit Applications = true** ✅
+- [ ] Application Pool Identity uygun
+- [ ] Web Application oluşturuldu
+- [ ] Physical path doğru
+
+### Güvenlik ve Yapılandırma
+- [ ] `appsettings.json` yapılandırıldı
+- [ ] Logo kullanıcı bilgileri güncellendi
+- [ ] Şifreler environment variable veya Key Vault'ta
+- [ ] Log dizinine yazma izni verildi
+
+### Test ve Doğrulama
+- [ ] Health check çalışıyor (`/api/auth/health`)
+- [ ] Login test başarılı (`/api/auth/login`)
+- [ ] Logo bağlantısı test edildi
+- [ ] Loglar yazılıyor
+
+### Güvenlik ve Monitoring
+- [ ] Firewall kuralları eklendi (internal network only)
+- [ ] HTTPS yapılandırıldı (Production)
 - [ ] Log rotasyonu aktif
-- [ ] Monitoring kuruldu (Seq/ELK)
+- [ ] Monitoring kuruldu (Seq/ELK/Application Insights)
+- [ ] Health check monitoring aktif
 - [ ] Backup stratejisi belirlendi
+
+### Dokümantasyon
+- [ ] Sunucu-spesifik notlar alındı
+- [ ] Logo DLL yolu dokümante edildi
+- [ ] Erişim bilgileri güvenli yerde saklandı
 
 ## İletişim
 

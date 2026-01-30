@@ -36,8 +36,16 @@ LogoAdapter.Api
 
 ### 1. Logo COM Kaydı (Sunucuda)
 
+**Otomatik Kurulum:**
 ```cmd
 # Administrator olarak çalıştırın
+scripts\setup-logo.cmd
+```
+
+Bu script Logo'nun kurulum yolunu otomatik bulur ve yapılandırmayı günceller.
+
+**Manuel Kurulum:**
+```cmd
 register-logo.cmd
 ```
 
@@ -54,6 +62,7 @@ register-logo.cmd
 ```json
 {
   "Logo": {
+    "DllPath": "C:\\Program Files (x86)\\Logo\\LOBJECTS.dll",
     "MaxComUsers": 3,
     "Users": [
       {
@@ -67,6 +76,8 @@ register-logo.cmd
   }
 }
 ```
+
+**Not:** `DllPath` her sunucuda farklı olabilir. Otomatik bulmak için `scripts\setup-logo.cmd` scriptini kullanın.
 
 ## API Endpoints
 

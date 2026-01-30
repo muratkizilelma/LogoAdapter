@@ -17,9 +17,16 @@ out/
 logs/
 *.log
 
-# User-specific files
+# User-specific and production configuration files
 appsettings.Development.json
 appsettings.Local.json
+appsettings.Production.json
+appsettings.*.json
+!appsettings.json
+!config-examples/appsettings.*.json
+
+# Environment-specific published files
+publish/
 
 # Logo COM DLL (must be obtained from Logo ERP installation)
 lib/logo/LOBJECTS.dll
