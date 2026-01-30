@@ -21,6 +21,10 @@ logs/
 appsettings.Development.json
 appsettings.Local.json
 
+# Logo COM DLL (must be obtained from Logo ERP installation)
+lib/logo/LOBJECTS.dll
+lib/logo/Interop.LObjects.dll
+
 # OS
 .DS_Store
 Thumbs.db
