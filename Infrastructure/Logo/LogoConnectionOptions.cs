@@ -1,0 +1,19 @@
+namespace LogoAdapter.Api.Infrastructure.Logo;
+
+public class LogoConnectionOptions
+{
+    public const string SectionName = "Logo";
+
+    public int MaxComUsers { get; set; } = 1;
+    public List<LogoUserConfig> Users { get; set; } = new();
+    public int ConnectionTimeoutSeconds { get; set; } = 30;
+}
+
+public class LogoUserConfig
+{
+    public string Server { get; set; } = string.Empty;
+    public string FirmNo { get; set; } = string.Empty;
+    public string Period { get; set; } = string.Empty;
+    public string User { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}

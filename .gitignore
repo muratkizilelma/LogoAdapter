@@ -1,0 +1,33 @@
+# Build results
+bin/
+obj/
+out/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# Logs
+logs/
+*.log
+
+# User-specific files
+appsettings.Development.json
+appsettings.Local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Package managers
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
