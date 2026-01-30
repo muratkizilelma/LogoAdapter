@@ -94,7 +94,7 @@ if ($RegisterCom) {
     $regsvr32 = "$env:SystemRoot\SysWOW64\regsvr32.exe"
     
     try {
-        $result = & $regsvr32 /s $foundPath
+        & $regsvr32 /s $foundPath
         Write-Host "   ✓ COM kaydı tamamlandı" -ForegroundColor Green
     } catch {
         Write-Host "   ❌ COM kaydı başarısız: $_" -ForegroundColor Red
