@@ -48,7 +48,7 @@ public class LogoSessionManager : ILogoSession
 
                 // TODO: Implement actual LogoObjects connection
                 // Example:
-                var logoObject = new LOBJECTS.LOBJECTSClass();
+                // var logoObject = new LOBJECTS.LOBJECTSClass();
                 // logoObject.Connect(request.Username, request.Password);
                 // logoObject.SetFirm(request.FirmNo, request.Period);
                 // var connected = logoObject.IsConnected;
